@@ -5,23 +5,25 @@
 :root {
 	--c-bg: #fafafa;
 	--c-surface: #ffffff;
+	--c-surface-elevated: #ffffff;
+	--c-surface-muted: #f4f4f5;
+	--c-surface-border: #e4e4e7;
 	--c-border: #e4e4e7;
+	--c-input-border: #d4d4d8;
 	--c-text: #18181b;
+	--c-text-primary: #18181b;
+	--c-text-secondary: #3f3f46;
 	--c-text-muted: #71717a;
 	--c-brand: #2563eb;
+	--c-brand-text: #2563eb;
+	--c-brand-contrast: #ffffff;
+	--c-toggle-on: #2563eb;
+	--c-toggle-on-contrast: #ffffff;
 }
 
-@media (prefers-color-scheme: dark) {
-	:root {
-		--c-bg: #0a0a0a;
-		--c-surface: #18181b;
-		--c-border: #27272a;
-		--c-text: #fafafa;
-		--c-text-muted: #a1a1aa;
-		--c-brand: #3b82f6;
-	}
-}
-
+/* Light-only, deliberately: a zine page is paper, and the editor's canvas is
+   always a white sheet regardless of the viewer's OS theme — a dark chrome
+   around it would fight the thing being designed. */
 body {
 	background: var(--c-bg);
 	color: var(--c-text);

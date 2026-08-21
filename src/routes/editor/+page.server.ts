@@ -3,11 +3,12 @@ import type { PageServerLoad } from './$types';
 import { resolvePdsEndpoint } from '$lib/pds.js';
 import { fetchOwnPhotos } from '$lib/zine/photos.js';
 import { ZINE_NSID } from '$lib/zine/publish.js';
-import type { ZineDoc } from '$lib/zine/types.js';
+import { MAX_PAGES } from '$lib/zine/layout.js';
+import type { ZineDoc, ZinePhoto } from '$lib/zine/types.js';
 
 export const load: PageServerLoad = async ({ locals, url, fetch }) => {
 	const session = locals.session;
-	if (!session?.did) throw redirect(302, '/login');
+	if (!session?.did) throw redirect(302, `/login?redirect=${encodeURIComponent(url.pathname + url.search)}`);
 
 	const pds = await resolvePdsEndpoint(session.did, fetch);
 	const [photosPage, existing] = await Promise.all([
@@ -18,10 +19,39 @@ export const load: PageServerLoad = async ({ locals, url, fetch }) => {
 	return {
 		photos: photosPage.photos,
 		photosCursor: photosPage.cursor,
-		viewerName: session.displayName || session.handle,
+		maxPages: MAX_PAGES,
+		viewerDid: session.did,
+		viewerHandle: session.handle,
+		// Seeds the cover byline — a printed cover wants a name, not @handle.
+		viewerName: session.displayName || null,
+		profilePhoto: profilePhotoFrom(session.did, session.avatar),
 		existing,
 	};
 };
+
+/**
+ * The session avatar as a pickable ZinePhoto, or null when there is none.
+ *
+ * The stored avatar is a CDN or PDS blob URL whose last path segment is the
+ * blob CID; the renderer fetches by did+cid rather than trusting a client
+ * URL, so anything that doesn't parse to a plausible CID is dropped rather
+ * than guessed at.
+ */
+function profilePhotoFrom(did: string, avatar?: string): ZinePhoto | null {
+	if (!avatar) return null;
+	const cid = avatar.split('?')[0].split('/').filter(Boolean).at(-1);
+	if (!cid || cid.length < 20) return null;
+	return {
+		id: `profile:${cid}`,
+		width: 1000,
+		height: 1000,
+		thumb: `https://cdn.bsky.app/img/avatar/plain/${did}/${cid}@jpeg`,
+		full: `https://cdn.bsky.app/img/avatar/plain/${did}/${cid}@jpeg`,
+		postUri: '',
+		did,
+		cid,
+	};
+}
 
 async function loadExisting(
 	did: string,
@@ -39,7 +69,9 @@ async function loadExisting(
 	const raw = data?.value?.doc;
 	if (typeof raw !== 'string') return null;
 	try {
-		return { rkey, doc: JSON.parse(raw) as ZineDoc };
+		const doc = JSON.parse(raw) as ZineDoc;
+		if (!doc || !Array.isArray(doc.pages)) return null;
+		return { rkey, doc };
 	} catch {
 		return null;
 	}

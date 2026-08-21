@@ -110,6 +110,8 @@ export interface PublishResult {
 	uri: string;
 	cid: string;
 	rkey: string;
+	/** The uploaded PDF blob's own CID — what a getBlob / download link needs. */
+	pdfCid: string;
 }
 
 /**
@@ -200,7 +202,14 @@ export async function publishZine(agent: AppAgent, input: PublishInput): Promise
 		record,
 	});
 
-	return { uri: res.uri, cid: res.cid, rkey };
+	const pdfCid = blobCid(blob) ?? '';
+	return { uri: res.uri, cid: res.cid, rkey, pdfCid };
+}
+
+/** Extract a blob's CID string from the ref shape @atproto/api returns. */
+function blobCid(blob: unknown): string | null {
+	const b = blob as any;
+	return b?.ref?.$link ?? b?.ref?.toString?.() ?? b?.cid ?? null;
 }
 
 /**
