@@ -48,11 +48,11 @@ switched on `status`:
 | `pages`, `photoCount`, `renderedDpi` | published only | Provenance about that render. |
 
 `page.zine.doc` is a **shared namespace, not owned by this app or by
-zeens.app** — closer in spirit to `standard.site` than to a vendor-specific
-schema. Any client that reads and writes this shape can open, edit, and
-publish the same records; nothing about it is tied to this specific
-codebase. `PUBLIC_ZINE_NSID` lets a fork use a different namespace if it
-wants its records kept separate, but the default is meant to be shared.
+zeens.app** — not a vendor-specific schema. Any client that reads and
+writes this shape can open, edit, and publish the same records; nothing
+about it is tied to this specific codebase. `PUBLIC_ZINE_NSID` lets a fork
+use a different namespace if it wants its records kept separate, but the
+default is meant to be shared.
 
 ## Setup
 
