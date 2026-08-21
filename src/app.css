@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+	--c-bg: #fafafa;
+	--c-surface: #ffffff;
+	--c-border: #e4e4e7;
+	--c-text: #18181b;
+	--c-text-muted: #71717a;
+	--c-brand: #2563eb;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--c-bg: #0a0a0a;
+		--c-surface: #18181b;
+		--c-border: #27272a;
+		--c-text: #fafafa;
+		--c-text-muted: #a1a1aa;
+		--c-brand: #3b82f6;
+	}
+}
+
+body {
+	background: var(--c-bg);
+	color: var(--c-text);
+	font-family: Inter, system-ui, sans-serif;
+}

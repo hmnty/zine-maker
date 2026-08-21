@@ -1,0 +1,62 @@
+{
+  "lexicon": 1,
+  "id": "page.zine.doc",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A print-ready zine assembled from the author's own photos. `doc` is the authored design (pages, layouts, captions, cover text) and is always present, on both a draft and a published zine. `pdf` is a compressed render of that design, present only once the author publishes — the record can be reopened and re-edited either way. The lexicon namespace (page.zine) is not owned by any particular app: any client that reads and writes this shape can interoperate.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["orientation", "createdAt", "status"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Display title, mirrors the front cover."
+          },
+          "doc": {
+            "type": "string",
+            "maxLength": 100000,
+            "description": "The authored document as JSON: page kinds, layouts, photo ids, per-slot captions, and cover text. Kept as an opaque string rather than a typed object so the editor's shape can evolve without a lexicon migration."
+          },
+          "orientation": {
+            "type": "string",
+            "knownValues": ["portrait", "landscape"]
+          },
+          "status": {
+            "type": "string",
+            "knownValues": ["draft", "published"],
+            "description": "'draft' = `doc` only, not yet rendered. 'published' = `doc` plus a `pdf` blob."
+          },
+          "pdf": {
+            "type": "blob",
+            "accept": ["application/pdf"],
+            "maxSize": 5242880,
+            "description": "A compressed render of `doc`, sized to fit a PDS blob upload. Absent on drafts."
+          },
+          "pages": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32,
+            "description": "Page count. Present once rendered."
+          },
+          "photoCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "renderedDpi": {
+            "type": "integer",
+            "minimum": 72,
+            "maximum": 600,
+            "description": "The resolution `pdf` was rendered at."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      }
+    }
+  }
+}
