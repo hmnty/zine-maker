@@ -6,12 +6,12 @@ Sign in with any AT Protocol account, pick photos from your own posts, lay
 them out across pages, and either download a high-resolution PDF or publish
 a compressed copy straight to your own PDS.
 
-This is a from-scratch, independent implementation of the layout/render
-mechanism, built as a small standalone app rather than a fork of any larger
-product. It talks only to the AT Protocol network directly — your own PDS,
-the PLC directory, and (optionally) Bluesky's public CDN for image bytes —
-with no AppView, no separate database, and no first-party backend of any
-kind in the loop.
+This is a standalone, open-source version of the printable zine feature
+built into [zeens.app](https://zeens.app) — the same editor and print
+pipeline, without the rest of the platform around it. It talks only to the
+AT Protocol network directly — your own PDS, the PLC directory, and
+(optionally) Bluesky's public CDN for image bytes — with no AppView, no
+separate database, and no first-party backend of any kind in the loop.
 
 ## How it works
 
@@ -32,6 +32,27 @@ kind in the loop.
   writes a record (`page.zine.doc`) referencing it, using your own OAuth
   session in the browser — the render step itself never holds write
   credentials.
+
+## The lexicon
+
+A zine is one AT Protocol record, `page.zine.doc` (schema in
+[`lexicons/page.zine.doc.json`](lexicons/page.zine.doc.json)), written to the
+*author's own* repo — there's no separate app-owned store. Two shapes,
+switched on `status`:
+
+| Field | Present when | Meaning |
+|---|---|---|
+| `doc` | always | The authored design as a JSON string: pages, layouts, photo ids, per-slot captions, cover text. This is what makes a zine reopenable and editable later — a PDF can't be decompiled back into it. |
+| `orientation`, `createdAt`, `status` | always | `status` is `draft` (design only) or `published` (rendered and uploaded). |
+| `pdf` | published only | The compressed render, as a blob in the author's repo, sized to fit a PDS upload. |
+| `pages`, `photoCount`, `renderedDpi` | published only | Provenance about that render. |
+
+`page.zine.doc` is a **shared namespace, not owned by this app or by
+zeens.app** — closer in spirit to `standard.site` than to a vendor-specific
+schema. Any client that reads and writes this shape can open, edit, and
+publish the same records; nothing about it is tied to this specific
+codebase. `PUBLIC_ZINE_NSID` lets a fork use a different namespace if it
+wants its records kept separate, but the default is meant to be shared.
 
 ## Setup
 
